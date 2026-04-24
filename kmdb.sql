@@ -24,7 +24,7 @@
 -- - As a guest, I want to see each movie's cast including each actor's
 --   name and the name of the character they portray.
 -- - As a guest, I want to see the movies which a single actor has acted in.
--- - As an agent, I want to assign myself as representing an actor.
+-- -m
 -- - As an agent, I want to see only the list of actors I represent.
 -- * Note: The "guest" user role represents the experience prior to logging-in
 --   to an app and typically does not have a corresponding database table.
@@ -95,20 +95,94 @@
 
 -- Drop existing tables, so you'll start fresh each time this script is run.
 -- TODO!
+DROP TABLE IF EXISTS Role;
+DROP TABLE IF EXISTS Actor_info;
+DROP TABLE IF EXISTS Movie;
+DROP TABLE IF EXISTS Studio;
+DROP TABLE IF EXISTS Agent;
 
 -- Create new tables, according to your domain model
 -- TODO!
+CREATE TABLE Movie (
+    movie_id INTEGER PRIMARY KEY,
+    title TEXT NOT NULL,
+    year_release INTEGER NOT NULL,
+    MPAA_rating TEXT NOT NULL,
+    studio_id INTEGER NOT NULL
+);
+CREATE TABLE Role (
+    role_id INTEGER PRIMARY KEY,
+    movie_id INTEGER NOT NULL,
+    actor_id INTEGER NOT NULL,
+    role_name TEXT NOT NULL
+);
 
+CREATE TABLE Actor_info (
+    actor_id INTEGER PRIMARY KEY,
+    actor_name TEXT NOT NULL,
+    agent_id INTEGER 
+);
+
+CREATE TABLE Studio (
+    studio_id INTEGER PRIMARY KEY,
+    studio_name TEXT NOT NULL
+);
+
+CREATE TABLE Agent (
+    agent_id INTEGER PRIMARY KEY,
+    agent_name TEXT NOT NULL
+);
 -- Insert data into your database that reflects the sample data shown above
 -- Use hard-coded foreign key IDs when necessary
 -- TODO!
+INSERT INTO Studio (studio_id, studio_name) VALUES (1, 'Warner Bros.');
+INSERT INTO Agent (agent_id, agent_name) VALUES (1, 'A');
+INSERT INTO Agent (agent_id, agent_name) VALUES (2, 'B');
+INSERT INTO Agent (agent_id, agent_name) VALUES (3, 'C');
+INSERT INTO Agent (agent_id, agent_name) VALUES (4, 'D');
+INSERT INTO Agent (agent_id, agent_name) VALUES (5, 'E');
+INSERT INTO Movie (movie_id, title, year_release, MPAA_rating, studio_id) VALUES (1, 'Batman Begins', 2005, 'PG-13', 1);
+INSERT INTO Movie (movie_id, title, year_release, MPAA_rating, studio_id) VALUES (2, 'The Dark Knight', 2008, 'PG-13', 1);
+INSERT INTO Movie (movie_id, title, year_release, MPAA_rating, studio_id) VALUES (3, 'The Dark Knight Rises', 2012, 'PG-13', 1);
+INSERT INTO Actor_info (actor_id, actor_name) VALUES (1, 'Christian Bale');
+INSERT INTO Actor_info (actor_id, actor_name) VALUES (2, 'Michael Caine');
+INSERT INTO Actor_info (actor_id, actor_name) VALUES (3, 'Liam Neeson');
+INSERT INTO Actor_info (actor_id, actor_name) VALUES (4, 'Katie Holmes');
+INSERT INTO Actor_info (actor_id, actor_name) VALUES (5, 'Gary Oldman');
+INSERT INTO Actor_info (actor_id, actor_name) VALUES (6, 'Heath Ledger');
+INSERT INTO Actor_info (actor_id, actor_name) VALUES (7, 'Aaron Eckhart');
+INSERT INTO Actor_info (actor_id, actor_name) VALUES (8, 'Maggie Gyllenhaal');
+INSERT INTO Actor_info (actor_id, actor_name) VALUES (9, 'Tom Hardy');
+INSERT INTO Actor_info (actor_id, actor_name) VALUES (10, 'Joseph Gordon-Levitt');
+INSERT INTO Actor_info (actor_id, actor_name) VALUES (11, 'Anne Hathaway');
+INSERT INTO Role (role_id, movie_id, actor_id, role_name) VALUES (1, 1, 1, 'Bruce Wayne');
+INSERT INTO Role (role_id, movie_id, actor_id, role_name) VALUES (2, 1, 2, 'Alfred');
+INSERT INTO Role (role_id, movie_id, actor_id, role_name) VALUES (3, 1, 3, 'Ra''s Al Ghul');
+INSERT INTO Role (role_id, movie_id, actor_id, role_name) VALUES (4, 1, 4, 'Rachel Dawes');
+INSERT INTO Role (role_id, movie_id, actor_id, role_name) VALUES (5, 1, 5, 'Commissioner Gordon');
+INSERT INTO Role (role_id, movie_id, actor_id, role_name) VALUES (6, 2, 1, 'Bruce Wayne');
+INSERT INTO Role (role_id, movie_id, actor_id, role_name) VALUES (7, 2, 6, 'Joker');
+INSERT INTO Role (role_id, movie_id, actor_id, role_name) VALUES (8, 2, 7, 'Harvey Dent');
+INSERT INTO Role (role_id, movie_id, actor_id, role_name) VALUES (9, 2, 2, 'Alfred');
+INSERT INTO Role (role_id, movie_id, actor_id, role_name) VALUES (10, 2, 8, 'Rachel Dawes');
+INSERT INTO Role (role_id, movie_id, actor_id, role_name) VALUES (11, 3, 1, 'Bruce Wayne');
+INSERT INTO Role (role_id, movie_id, actor_id, role_name) VALUES (12, 3, 5, 'Commissioner Gordon');
+INSERT INTO Role (role_id, movie_id, actor_id, role_name) VALUES (13, 3, 9, 'Bane');
+INSERT INTO Role (role_id, movie_id, actor_id, role_name) VALUES (14, 3, 10, 'John Blake');
+INSERT INTO Role (role_id, movie_id, actor_id, role_name) VALUES (15, 3, 11, 'Selina Kyle');
 
+
+-- STEP 4 UPDATING 
+UPDATE Actor_info SET agent_id = 1 WHERE actor_id = 1;
 -- Prints a header for the movies output
 .print "Movies"
 .print "======"
 .print ""
 
 -- ***TODO!***
+SELECT Movie.title, Movie.year_release, Movie.MPAA_rating, Studio.studio_name
+FROM Movie
+JOIN Studio ON Movie.studio_id = Studio.studio_id;
 -- The SQL statement for the movies output goes here.
 
 -- Example output:
@@ -125,6 +199,10 @@
 .print ""
 
 -- ***TODO!***
+Select Movie.title, Actor_info.actor_name, Role.role_name from Role
+JOIN Movie on Role.movie_id=movie.movie_id
+Join Actor_info on Role.actor_id=Actor_info.actor_id;
+
 -- The SQL statement for the cast output goes here.
 
 -- Example output:
@@ -152,8 +230,16 @@
 .print "===================="
 .print ""
 
+
+
+
+
 -- ***TODO!***
 -- The SQL statement for the represented actor(s) output goes here.
+SELECT Actor_info.actor_name
+FROM Actor_info
+JOIN Agent ON Actor_info.agent_id = Agent.agent_id
+WHERE Agent.agent_id = 1;
 
 -- Example output:
 -- Represented by agent
